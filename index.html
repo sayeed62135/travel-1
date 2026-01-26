@@ -1,0 +1,671 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
+  <title>Elite Voyages | Luxury Travel Experience</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,400&family=Montserrat:wght@200;300;400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- GSAP -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Montserrat', 'sans-serif'],
+            serif: ['Cormorant Garamond', 'serif'],
+          },
+          colors: {
+            brand: {
+              dark: '#0B1221',
+              gold: '#D4AF37',
+              goldLight: '#F3E5AB',
+              surface: '#F5F5F0',
+            }
+          },
+          letterSpacing: {
+            widest: '.15em',
+        }
+      }
+    }
+  }
+  </script>
+
+  <style>
+    /* Base Styles */
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: #F5F5F0;
+      color: #0B1221;
+      overflow-x: hidden;
+      cursor: none; 
+    }
+
+    /* Optimized Cursor */
+    .cursor-dot, .cursor-outline {
+      position: fixed; top: 0; left: 0; transform: translate(-50%, -50%);
+      border-radius: 50%; z-index: 9999; pointer-events: none; will-change: transform;
+    }
+    .cursor-dot { width: 6px; height: 6px; background-color: #0B1221; }
+    .cursor-outline { width: 30px; height: 30px; border: 1px solid rgba(11, 18, 33, 0.3); }
+    body.hovering .cursor-outline { width: 50px; height: 50px; background-color: rgba(212, 175, 55, 0.05); border-color: #D4AF37; }
+
+    /* Background Image Utilities */
+    .bg-fixed-wrapper {
+      position: absolute; inset: 0; overflow: hidden; z-index: -1;
+    }
+    .bg-fixed-img {
+      width: 100%; height: 100%; object-fit: cover; opacity: 0.08; /* Very Faint */
+    }
+
+    /* Film Grain */
+    .noise-overlay {
+      position: fixed; inset: 0; pointer-events: none; z-index: 9000;
+      opacity: 0.03;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #F5F5F0; }
+    ::-webkit-scrollbar-thumb { background: #0B1221; border-radius: 4px; }
+
+    /* Loader */
+    .loader {
+      position: fixed; inset: 0; background: #0B1221; z-index: 10000;
+      display: flex; justify-content: center; align-items: center; flex-direction: column;
+    }
+    .will-animate { will-change: transform, opacity; }
+  </style>
+</head>
+
+<body class="antialiased selection:bg-brand-gold selection:text-brand-dark">
+
+  <!-- Noise Texture -->
+  <div class="noise-overlay"></div>
+
+  <!-- Cursor -->
+  <div class="cursor-dot hidden md:block"></div>
+  <div class="cursor-outline hidden md:block"></div>
+
+  <!-- Loader -->
+  <div class="loader">
+    <h1 class="font-serif text-4xl text-white tracking-[0.2em] mb-4 loader-text opacity-0">ELITE VOYAGES</h1>
+    <div class="w-0 h-[1px] bg-brand-gold loader-line"></div>
+  </div>
+
+  <!-- NAV -->
+  <nav class="fixed top-0 left-0 right-0 z-50 transition-all duration-500 py-6" id="navbar">
+    <div class="container mx-auto px-6 flex items-center justify-between">
+      <a href="#top" class="nav-link flex items-center gap-3 group z-50">
+        <div class="w-10 h-10 border border-brand-dark/20 flex items-center justify-center group-hover:bg-brand-dark group-hover:text-brand-gold transition-all duration-500">
+          <span class="font-serif font-bold text-lg">E</span>
+        </div>
+        <span class="font-serif font-bold text-xl tracking-wide hidden sm:block">Elite Voyages</span>
+      </a>
+
+      <div class="hidden md:flex items-center gap-10">
+        <a class="nav-link text-xs uppercase tracking-widest hover:text-brand-gold transition-colors relative group" href="#destinations">Destinations</a>
+        <a class="nav-link text-xs uppercase tracking-widest hover:text-brand-gold transition-colors relative group" href="#gallery">Gallery</a>
+        <a class="nav-link text-xs uppercase tracking-widest hover:text-brand-gold transition-colors relative group" href="#testimonials">Reviews</a>
+        <a class="nav-link text-xs uppercase tracking-widest hover:text-brand-gold transition-colors relative group" href="#about">About</a>
+      </div>
+
+      <a href="#contact" class="nav-link hidden md:inline-block px-6 py-3 border border-brand-dark text-xs font-semibold tracking-widest uppercase hover:bg-brand-dark hover:text-brand-gold transition-all duration-300">
+        Inquire
+      </a>
+
+      <button id="mobileBtn" class="md:hidden z-50 nav-link p-2"><i data-lucide="menu"></i></button>
+    </div>
+  </nav>
+
+  <!-- Mobile Menu -->
+  <div id="mobileMenu" class="fixed inset-0 bg-brand-surface z-40 transform translate-x-full transition-transform duration-500 flex flex-col justify-center items-center">
+    <a href="#destinations" class="mobile-link text-4xl font-serif text-brand-dark mb-6 block">Destinations</a>
+    <a href="#gallery" class="mobile-link text-4xl font-serif text-brand-dark mb-6 block">Gallery</a>
+    <a href="#testimonials" class="mobile-link text-4xl font-serif text-brand-dark mb-6 block">Reviews</a>
+    <a href="#about" class="mobile-link text-4xl font-serif text-brand-dark mb-6 block">About</a>
+    <a href="#contact" class="mobile-link text-4xl font-serif text-brand-dark block">Contact</a>
+  </div>
+
+  <!-- HERO -->
+  <header id="top" class="relative min-h-screen flex items-center pt-20 overflow-hidden">
+    <div class="absolute inset-0 z-0">
+      <img src="https://images.unsplash.com/photo-1506929562872-bb421503ef21?q=80&w=2568&auto=format&fit=crop" class="w-full h-full object-cover object-center opacity-90 hero-img"/>
+      <div class="absolute inset-0 bg-gradient-to-r from-brand-surface via-brand-surface/80 to-transparent"></div>
+    </div>
+    <div class="container mx-auto px-6 relative z-10 grid grid-cols-1 lg:grid-cols-2">
+      <div class="flex flex-col justify-center">
+        <div class="overflow-hidden mb-4"><span class="block text-sm font-semibold tracking-[0.3em] uppercase text-brand-gold hero-anim will-animate">Luxury Travel Awaits</span></div>
+        <h1 class="text-6xl md:text-8xl lg:text-9xl font-serif font-bold text-brand-dark leading-[0.9] mb-8">
+          <div class="overflow-hidden will-animate"><span class="block hero-anim">Discover</span></div>
+          <div class="overflow-hidden will-animate"><span class="block hero-anim italic font-light text-brand-gold">Your</span></div>
+          <div class="overflow-hidden will-animate"><span class="block hero-anim">Escape</span></div>
+        </h1>
+        <p class="text-lg md:text-xl text-brand-dark/70 max-w-lg mb-10 leading-relaxed hero-anim will-animate opacity-0 translate-y-4">
+          Experience the world's most exclusive destinations with personalized luxury travel experiences crafted just for you.
+        </p>
+        <div class="flex gap-6 hero-anim will-animate opacity-0 translate-y-4">
+          <a href="#destinations" class="nav-link group relative px-8 py-4 bg-brand-dark text-white overflow-hidden">
+            <span class="relative z-10 text-sm font-semibold tracking-widest uppercase group-hover:text-brand-dark transition-colors duration-300">Explore</span>
+            <div class="absolute inset-0 bg-brand-gold transform scale-x-0 origin-left group-hover:scale-x-100 transition-transform duration-500 ease-out"></div>
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="absolute bottom-10 left-6 md:left-12 flex items-center gap-4 z-20 mix-blend-difference opacity-60">
+      <span class="text-white text-[10px] uppercase tracking-widest vertical-text" style="writing-mode: vertical-rl;">Scroll to Explore</span>
+      <div class="w-[1px] h-16 bg-white/30"></div>
+    </div>
+  </header>
+
+  <!-- MARQUEE -->
+  <div class="py-12 bg-brand-gold overflow-hidden whitespace-nowrap border-y border-brand-dark/10 relative z-20">
+    <div class="inline-block animate-marquee">
+      <span class="text-4xl md:text-6xl font-serif italic text-brand-dark/20 mx-8">Maldives</span>
+      <span class="text-4xl md:text-6xl font-serif text-brand-dark/20 mx-8">•</span>
+      <span class="text-4xl md:text-6xl font-serif italic text-brand-dark/20 mx-8">Swiss Alps</span>
+      <span class="text-4xl md:text-6xl font-serif text-brand-dark/20 mx-8">•</span>
+      <span class="text-4xl md:text-6xl font-serif italic text-brand-dark/20 mx-8">Santorini</span>
+      <span class="text-4xl md:text-6xl font-serif text-brand-dark/20 mx-8">•</span>
+      <span class="text-4xl md:text-6xl font-serif italic text-brand-dark/20 mx-8">Kyoto</span>
+      <span class="text-4xl md:text-6xl font-serif text-brand-dark/20 mx-8">•</span>
+      <span class="text-4xl md:text-6xl font-serif italic text-brand-dark/20 mx-8">Bora Bora</span>
+      <span class="text-4xl md:text-6xl font-serif text-brand-dark/20 mx-8">•</span>
+    </div>
+  </div>
+  <style>
+    .animate-marquee { animation: marquee 20s linear infinite; display: flex; }
+    .animate-marquee span { flex-shrink: 0; }
+    @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+  </style>
+
+  <!-- DESTINATIONS (Background Added) -->
+  <section id="destinations" class="py-32 bg-brand-surface relative z-20 overflow-hidden">
+    <!-- Background Image -->
+    <div class="bg-fixed-wrapper">
+      <img src="https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?q=80&w=2621&auto=format&fit=crop" alt="Map Background" class="bg-fixed-img" />
+    </div>
+
+    <div class="container mx-auto px-6 relative z-10">
+      <div class="flex flex-col md:flex-row justify-between items-end mb-20">
+        <div class="max-w-2xl gs-reveal will-animate">
+          <span class="text-brand-gold text-xs font-bold tracking-[0.2em] uppercase block mb-4">Curated Collection</span>
+          <h2 class="text-5xl md:text-7xl font-serif font-bold text-brand-dark">Destinations</h2>
+        </div>
+        <p class="text-brand-dark/60 mt-6 md:mt-0 max-w-sm gs-reveal will-animate">
+          Handpicked luxury locations that promise memories to last a lifetime.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <!-- Card 1 -->
+        <article class="group cursor-pointer gs-card will-animate">
+          <div class="relative h-[600px] w-full overflow-hidden img-container rounded-sm mb-6">
+            <img src="https://images.unsplash.com/photo-1514282401047-d79a71a590e8?q=80&w=2670&auto=format&fit=crop" alt="Maldives" class="w-full h-full object-cover"/>
+            <div class="absolute top-6 left-6">
+              <span class="bg-white/90 backdrop-blur text-brand-dark px-4 py-2 text-xs font-bold uppercase tracking-widest">Maldives</span>
+            </div>
+          </div>
+          <div class="flex justify-between items-start">
+            <div>
+              <h3 class="text-3xl font-serif text-brand-dark mb-2 group-hover:text-brand-gold transition-colors">Tropical Paradise</h3>
+              <p class="text-sm text-brand-dark/50">Overwater bungalows & coral reefs</p>
+            </div>
+            <div class="flex flex-col items-end"><span class="font-serif text-xl text-brand-dark">From $2,499</span></div>
+          </div>
+        </article>
+
+        <!-- Card 2 -->
+        <article class="group cursor-pointer md:mt-20 gs-card will-animate">
+          <div class="relative h-[600px] w-full overflow-hidden img-container rounded-sm mb-6">
+            <img src="https://images.unsplash.com/photo-1528493366314-e317cd98dd52?q=80&w=735&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Alps" class="w-full h-full object-cover"/>
+            <div class="absolute top-6 left-6">
+              <span class="bg-white/90 backdrop-blur text-brand-dark px-4 py-2 text-xs font-bold uppercase tracking-widest">Switzerland</span>
+            </div>
+          </div>
+          <div class="flex justify-between items-start">
+            <div>
+              <h3 class="text-3xl font-serif text-brand-dark mb-2 group-hover:text-brand-gold transition-colors">Alpine Escape</h3>
+              <p class="text-sm text-brand-dark/50">Majestic peaks & luxury chalets</p>
+            </div>
+            <div class="flex flex-col items-end"><span class="font-serif text-xl text-brand-dark">From $3,299</span></div>
+          </div>
+        </article>
+
+        <!-- Card 3 -->
+        <article class="group cursor-pointer gs-card will-animate">
+          <div class="relative h-[600px] w-full overflow-hidden img-container rounded-sm mb-6">
+            <img src="https://plus.unsplash.com/premium_photo-1697729983477-345d7407a0d3?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Dubai" class="w-full h-full object-cover"/>
+            <div class="absolute top-6 left-6">
+              <span class="bg-white/90 backdrop-blur text-brand-dark px-4 py-2 text-xs font-bold uppercase tracking-widest">Dubai</span>
+            </div>
+          </div>
+          <div class="flex justify-between items-start">
+            <div>
+              <h3 class="text-3xl font-serif text-brand-dark mb-2 group-hover:text-brand-gold transition-colors">Urban Oasis</h3>
+              <p class="text-sm text-brand-dark/50">Skyscrapers & desert sands</p>
+            </div>
+            <div class="flex flex-col items-end"><span class="font-serif text-xl text-brand-dark">From $2,799</span></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- NEW SECTION: TESTIMONIALS (Background Added) -->
+  <section id="testimonials" class="py-32 relative z-20 overflow-hidden bg-white">
+    <div class="bg-fixed-wrapper">
+      <img src="https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?q=80&w=2670&auto=format&fit=crop" alt="Couple" class="bg-fixed-img" />
+    </div>
+
+    <div class="container mx-auto px-6 relative z-10">
+      <h2 class="text-4xl md:text-6xl font-serif text-center font-bold text-brand-dark mb-20 gs-reveal will-animate">Client Stories</h2>
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
+        <!-- Review 1 -->
+        <div class="bg-brand-surface/80 backdrop-blur-sm p-8 border border-brand-dark/10 gs-reveal will-animate">
+          <i data-lucide="quote" class="text-brand-gold w-10 h-10 mb-6"></i>
+          <p class="text-lg text-brand-dark/80 italic mb-6 leading-relaxed">
+            "Elite Voyages transformed our honeymoon into a fairy tale. Every detail was perfect, from the private jet transfer to the candlelit dinner on the beach."
+          </p>
+          <div class="flex items-center gap-4">
+            <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=100&h=100" class="w-12 h-12 rounded-full object-cover">
+            <div>
+              <h4 class="font-bold text-brand-dark">Sarah & James</h4>
+              <p class="text-xs text-brand-dark/50 uppercase tracking-widest">Maldives Trip</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Review 2 -->
+        <div class="bg-brand-surface/80 backdrop-blur-sm p-8 border border-brand-dark/10 gs-reveal will-animate md:mt-10">
+          <i data-lucide="quote" class="text-brand-gold w-10 h-10 mb-6"></i>
+          <p class="text-lg text-brand-dark/80 italic mb-6 leading-relaxed">
+            "I've traveled to 40 countries, but the itinerary they designed for Switzerland was unmatched. Truly a bespoke experience."
+          </p>
+          <div class="flex items-center gap-4">
+            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=100&h=100" class="w-12 h-12 rounded-full object-cover">
+            <div>
+              <h4 class="font-bold text-brand-dark">Michael Chen</h4>
+              <p class="text-xs text-brand-dark/50 uppercase tracking-widest">Alpine Tour</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Review 3 -->
+        <div class="bg-brand-surface/80 backdrop-blur-sm p-8 border border-brand-dark/10 gs-reveal will-animate">
+          <i data-lucide="quote" class="text-brand-gold w-10 h-10 mb-6"></i>
+          <p class="text-lg text-brand-dark/80 italic mb-6 leading-relaxed">
+            "VIP access to sold-out shows and private yacht tours. Elite Voyages knows exactly how to make you feel like royalty."
+          </p>
+          <div class="flex items-center gap-4">
+            <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&q=80&w=100&h=100" class="w-12 h-12 rounded-full object-cover">
+            <div>
+              <h4 class="font-bold text-brand-dark">Elena Rodriguez</h4>
+              <p class="text-xs text-brand-dark/50 uppercase tracking-widest">Dubai Luxury</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NEW SECTION: GALLERY (Dark Theme) -->
+  <section id="gallery" class="py-32 bg-brand-dark relative z-20">
+    <div class="container mx-auto px-6">
+      <div class="flex justify-between items-end mb-16 gs-reveal will-animate">
+        <div>
+          <span class="text-brand-gold text-xs font-bold tracking-[0.2em] uppercase block mb-4">Visual Diary</span>
+          <h2 class="text-5xl md:text-7xl font-serif font-bold text-white">The Experience</h2>
+        </div>
+        <a href="#" class="text-white border-b border-brand-gold pb-1 hover:text-brand-gold transition-colors text-sm uppercase tracking-widest hidden md:block">View Full Gallery</a>
+      </div>
+
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="col-span-2 row-span-2 relative overflow-hidden group gs-gallery will-animate">
+          <img src="https://images.unsplash.com/photo-1544551763-46a013bb70d5?q=80&w=2670&auto=format&fit=crop" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" alt="Private Jet">
+          <div class="absolute inset-0 bg-black/30 group-hover:bg-transparent transition-colors duration-500"></div>
+          <div class="absolute bottom-6 left-6 text-white">
+            <p class="text-xs uppercase tracking-widest text-brand-gold mb-1">Arrival</p>
+            <h3 class="font-serif text-2xl">Private Jet Access</h3>
+          </div>
+        </div>
+        <div class="relative overflow-hidden group gs-gallery will-animate h-64">
+          <img src="https://images.unsplash.com/photo-1767885588830-31f05bc57de0?q=80&w=735&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" alt="Dining">
+          <div class="absolute inset-0 bg-black/30 group-hover:bg-transparent transition-colors duration-500"></div>
+        </div>
+        <div class="relative overflow-hidden group gs-gallery will-animate h-64">
+          <img src="https://images.unsplash.com/photo-1540541338287-41700207dee6?q=80&w=2670&auto=format&fit=crop" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" alt="Spa">
+          <div class="absolute inset-0 bg-black/30 group-hover:bg-transparent transition-colors duration-500"></div>
+        </div>
+        <div class="col-span-2 relative overflow-hidden group gs-gallery will-animate h-64">
+          <img src="https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?q=80&w=2670&auto=format&fit=crop" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" alt="Nature">
+          <div class="absolute inset-0 bg-black/30 group-hover:bg-transparent transition-colors duration-500"></div>
+          <div class="absolute bottom-6 left-6 text-white">
+            <h3 class="font-serif text-2xl">Untouched Nature</h3>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS (Polished Background) -->
+  <section id="experiences" class="py-32 relative z-20 overflow-hidden bg-brand-dark text-brand-surface">
+    <div class="bg-fixed-wrapper">
+      <img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=2672&auto=format&fit=crop" alt="Earth Space" class="bg-fixed-img" />
+    </div>
+    
+    <div class="container mx-auto px-6 relative z-10">
+      <div class="text-center mb-20 gs-reveal will-animate">
+        <h2 class="text-5xl md:text-7xl font-serif text-white mb-6">Why Elite?</h2>
+        <div class="w-24 h-[1px] bg-brand-gold mx-auto"></div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 text-center">
+        <div class="stat-item p-8 border border-white/10 hover:border-brand-gold/50 transition-colors duration-500 will-animate backdrop-blur-sm">
+          <div class="text-6xl font-serif text-brand-gold mb-4 counter" data-target="500">0</div>
+          <div class="text-xs uppercase tracking-widest text-white/70">Destinations</div>
+        </div>
+        <div class="stat-item p-8 border border-white/10 hover:border-brand-gold/50 transition-colors duration-500 will-animate backdrop-blur-sm">
+          <div class="text-6xl font-serif text-brand-gold mb-4 counter" data-target="10000">0</div>
+          <div class="text-xs uppercase tracking-widest text-white/70">Happy Travelers</div>
+        </div>
+        <div class="stat-item p-8 border border-white/10 hover:border-brand-gold/50 transition-colors duration-500 will-animate backdrop-blur-sm">
+          <div class="text-6xl font-serif text-brand-gold mb-4 counter" data-target="15">0</div>
+          <div class="text-xs uppercase tracking-widest text-white/70">Years Experience</div>
+        </div>
+        <div class="stat-item p-8 border border-white/10 hover:border-brand-gold/50 transition-colors duration-500 flex flex-col justify-center items-center will-animate backdrop-blur-sm">
+           <i data-lucide="award" class="w-12 h-12 text-brand-gold mb-4"></i>
+          <div class="text-xs uppercase tracking-widest text-white/70">Award Winning</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT (Refined Background) -->
+  <section id="about" class="relative py-40 bg-brand-surface overflow-hidden z-20">
+    <div class="bg-fixed-wrapper">
+      <img src="https://images.unsplash.com/photo-1566073771259-6a8506099945?q=80&w=2670&auto=format&fit=crop" alt="Hotel Interior" class="bg-fixed-img" />
+    </div>
+    
+    <div class="container mx-auto px-6 relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-20 items-center">
+      <div class="order-2 lg:order-1 relative gs-reveal-right will-animate">
+        <div class="absolute top-10 -left-10 w-40 h-40 border border-brand-gold/30 rounded-full flex items-center justify-center animate-[spin_10s_linear_infinite]">
+             <span class="text-[10px] text-brand-gold uppercase tracking-widest absolute">Since 2008</span>
+        </div>
+        <div class="relative">
+           <img src="https://images.unsplash.com/photo-1510332981392-36692ea3a195?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTl8fGNoaW5hfGVufDB8fDB8fHww" alt="Service" class="w-full shadow-2xl grayscale hover:grayscale-0 transition-all duration-700">
+        </div>
+      </div>
+      
+      <div class="order-1 lg:order-2 gs-reveal will-animate">
+        <h2 class="text-5xl font-serif font-bold text-brand-dark mb-8">Tailored to perfection.</h2>
+        <p class="text-lg text-brand-dark/70 mb-8 leading-relaxed">
+          At Elite Voyages, we believe that true luxury lies in the details. From the moment you reach out to the second you return home, every aspect of your journey is meticulously crafted.
+          We don't just book trips; we curate narratives.
+        </p>
+        
+        <ul class="space-y-6 mb-10">
+          <li class="flex items-center gap-4">
+            <i data-lucide="check-circle" class="text-brand-gold w-6 h-6"></i>
+            <span class="text-brand-dark font-medium">Private jet transfers & luxury ground transport</span>
+          </li>
+          <li class="flex items-center gap-4">
+            <i data-lucide="check-circle" class="text-brand-gold w-6 h-6"></i>
+            <span class="text-brand-dark font-medium">24/7 dedicated concierge service</span>
+          </li>
+          <li class="flex items-center gap-4">
+            <i data-lucide="check-circle" class="text-brand-gold w-6 h-6"></i>
+            <span class="text-brand-dark font-medium">Access to exclusive, non-public events</span>
+          </li>
+        </ul>
+
+        <a href="#contact" class="nav-link inline-block px-10 py-4 border border-brand-dark text-brand-dark hover:bg-brand-dark hover:text-brand-gold transition-all duration-300 text-xs font-bold uppercase tracking-widest">
+          Our Story
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT (Refined) -->
+  <section id="contact" class="py-32 bg-white z-20 relative">
+    <div class="container mx-auto px-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-20">
+        <div>
+          <span class="text-brand-gold text-xs font-bold tracking-[0.2em] uppercase block mb-4 gs-reveal will-animate">Get in Touch</span>
+          <h2 class="text-5xl md:text-6xl font-serif font-bold text-brand-dark mb-8 gs-reveal will-animate">Start Your Journey</h2>
+          
+          <div class="space-y-8 text-lg gs-reveal will-animate">
+            <p class="text-brand-dark/60">Ready to plan your next escape? Fill out the form, and our travel consultants will craft a preliminary itinerary within 24 hours.</p>
+            
+            <div class="flex items-center gap-4">
+              <div class="w-12 h-12 rounded-full bg-brand-surface flex items-center justify-center">
+                <i data-lucide="phone" class="w-5 h-5 text-brand-dark"></i>
+              </div>
+              <div>
+                <p class="text-xs text-brand-dark/40 uppercase tracking-widest">Call Us</p>
+                <a href="tel:+18008692437" class="text-brand-dark font-serif hover:text-brand-gold transition-colors">+1 (800) 869-2437</a>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-4">
+              <div class="w-12 h-12 rounded-full bg-brand-surface flex items-center justify-center">
+                <i data-lucide="mail" class="w-5 h-5 text-brand-dark"></i>
+              </div>
+              <div>
+                <p class="text-xs text-brand-dark/40 uppercase tracking-widest">Email Us</p>
+                <a href="mailto:info@elitevoyages.com" class="text-brand-dark font-serif hover:text-brand-gold transition-colors">info@elitevoyages.com</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <form class="bg-brand-surface p-10 md:p-12 rounded-none gs-reveal-up will-animate relative overflow-hidden group">
+          <div class="absolute top-0 right-0 w-32 h-32 bg-brand-gold/10 rounded-bl-full -mr-16 -mt-16 transition-transform duration-700 group-hover:scale-150"></div>
+
+          <div class="space-y-6 relative z-10">
+            <div class="grid grid-cols-2 gap-6">
+              <div class="space-y-2">
+                <label class="text-xs font-bold uppercase tracking-widest text-brand-dark/60">Name</label>
+                <input type="text" class="w-full bg-white border-b border-brand-dark/20 p-4 focus:outline-none focus:border-brand-gold transition-colors" placeholder="John Doe">
+              </div>
+              <div class="space-y-2">
+                <label class="text-xs font-bold uppercase tracking-widest text-brand-dark/60">Email</label>
+                <input type="email" class="w-full bg-white border-b border-brand-dark/20 p-4 focus:outline-none focus:border-brand-gold transition-colors" placeholder="john@example.com">
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <label class="text-xs font-bold uppercase tracking-widest text-brand-dark/60">Destination of Interest</label>
+              <input type="text" class="w-full bg-white border-b border-brand-dark/20 p-4 focus:outline-none focus:border-brand-gold transition-colors" placeholder="e.g. Kyoto, Japan">
+            </div>
+
+            <div class="space-y-2">
+              <label class="text-xs font-bold uppercase tracking-widest text-brand-dark/60">Message</label>
+              <textarea rows="4" class="w-full bg-white border-b border-brand-dark/20 p-4 focus:outline-none focus:border-brand-gold transition-colors resize-none" placeholder="Tell us about your dream trip..."></textarea>
+            </div>
+
+            <button type="button" class="w-full bg-brand-dark text-brand-gold font-bold uppercase tracking-widest py-5 hover:bg-brand-gold hover:text-brand-dark transition-all duration-500 flex items-center justify-center gap-3 group-btn">
+              Send Request
+              <i data-lucide="arrow-right" class="w-4 h-4 group-btn-hover:translate-x-1 transition-transform"></i>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- NEW SECTION: NEWSLETTER -->
+  <section class="py-20 bg-brand-gold relative z-20">
+    <div class="container mx-auto px-6 text-center">
+      <h2 class="text-3xl md:text-5xl font-serif font-bold text-brand-dark mb-6 gs-reveal will-animate">Join the Inner Circle</h2>
+      <p class="text-brand-dark/70 mb-10 max-w-xl mx-auto gs-reveal will-animate">Subscribe to receive exclusive offers, hidden gem destinations, and luxury travel insights directly to your inbox.</p>
+      <form class="flex flex-col sm:flex-row gap-4 justify-center max-w-md mx-auto gs-reveal will-animate">
+        <input type="email" placeholder="Your email address" class="flex-1 bg-transparent border-b-2 border-brand-dark p-3 focus:outline-none">
+        <button type="button" class="bg-brand-dark text-white px-8 py-3 uppercase text-sm tracking-widest font-bold hover:bg-black transition-colors">Subscribe</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="bg-brand-dark text-white pt-20 pb-10 border-t border-white/10 relative z-20">
+    <div class="container mx-auto px-6">
+      <div class="flex flex-col md:flex-row justify-between items-center mb-16">
+        <a href="#" class="flex items-center gap-2 mb-8 md:mb-0">
+          <div class="w-10 h-10 border border-white/20 flex items-center justify-center">
+            <span class="font-serif font-bold text-lg text-white">E</span>
+          </div>
+          <span class="font-serif font-bold text-xl tracking-wide">Elite Voyages</span>
+        </a>
+        
+        <div class="flex gap-6">
+          <a href="#" class="w-10 h-10 rounded-full border border-white/20 flex items-center justify-center hover:bg-brand-gold hover:border-brand-gold hover:text-brand-dark transition-all duration-300">
+            <i data-lucide="instagram" class="w-4 h-4"></i>
+          </a>
+          <a href="#" class="w-10 h-10 rounded-full border border-white/20 flex items-center justify-center hover:bg-brand-gold hover:border-brand-gold hover:text-brand-dark transition-all duration-300">
+            <i data-lucide="twitter" class="w-4 h-4"></i>
+          </a>
+          <a href="#" class="w-10 h-10 rounded-full border border-white/20 flex items-center justify-center hover:bg-brand-gold hover:border-brand-gold hover:text-brand-dark transition-all duration-300">
+            <i data-lucide="linkedin" class="w-4 h-4"></i>
+          </a>
+        </div>
+      </div>
+
+      <div class="flex flex-col md:flex-row justify-between items-center text-xs text-white/40 tracking-wider uppercase">
+        <p>&copy; 2024 Elite Voyages. All rights reserved.</p>
+        <div class="flex gap-6 mt-4 md:mt-0">
+          <a href="#" class="hover:text-brand-gold transition-colors">Privacy</a>
+          <a href="#" class="hover:text-brand-gold transition-colors">Terms</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- SCRIPTS -->
+  <script>
+    lucide.createIcons();
+
+    // Cursor Logic (Optimized)
+    const cursorDot = document.querySelector('.cursor-dot');
+    const cursorOutline = document.querySelector('.cursor-outline');
+    
+    if(window.matchMedia("(min-width: 768px)").matches) {
+      window.addEventListener('mousemove', (e) => {
+        cursorDot.style.left = `${e.clientX}px`;
+        cursorDot.style.top = `${e.clientY}px`;
+        gsap.to(cursorOutline, { x: e.clientX, y: e.clientY, duration: 0.1, ease: "power2.out", overwrite: "auto" });
+      });
+      document.querySelectorAll('a, button, input, textarea, .cursor-pointer').forEach(el => {
+        el.addEventListener('mouseenter', () => document.body.classList.add('hovering'));
+        el.addEventListener('mouseleave', () => document.body.classList.remove('hovering'));
+      });
+    }
+
+    // GSAP Animations
+    gsap.registerPlugin(ScrollTrigger);
+
+    window.addEventListener('load', () => {
+      const tlLoader = gsap.timeline();
+      tlLoader.to(".loader-text", { opacity: 1, y: 0, duration: 1, ease: "power3.out" })
+              .to(".loader-line", { width: "100px", duration: 0.8, ease: "power2.inOut" })
+              .to(".loader", { yPercent: -100, duration: 1, ease: "power4.inOut", delay: 0.3 })
+              .from(".hero-anim", { y: 100, opacity: 0, duration: 1, stagger: 0.1, ease: "power3.out" }, "-=0.5");
+    });
+
+    // Standard Reveal
+    const revealElements = document.querySelectorAll(".gs-reveal");
+    revealElements.forEach((element) => {
+      gsap.fromTo(element, { y: 50, opacity: 0 }, { y: 0, opacity: 1, duration: 1, ease: "power3.out", scrollTrigger: { trigger: element, start: "top 85%" } });
+    });
+
+    const revealRightElements = document.querySelectorAll(".gs-reveal-right");
+    revealRightElements.forEach((element) => {
+      gsap.fromTo(element, { x: 50, opacity: 0 }, { x: 0, opacity: 1, duration: 1, ease: "power3.out", scrollTrigger: { trigger: element, start: "top 80%" } });
+    });
+
+    const revealUpElements = document.querySelectorAll(".gs-reveal-up");
+    revealUpElements.forEach((element) => {
+      gsap.fromTo(element, { y: 100, opacity: 0 }, { y: 0, opacity: 1, duration: 1, ease: "power3.out", scrollTrigger: { trigger: element, start: "top 90%" } });
+    });
+
+    // Cards Stagger
+    gsap.from(".gs-card", {
+      scrollTrigger: { trigger: "#destinations", start: "top 75%" },
+      y: 100, opacity: 0, duration: 1.2, stagger: 0.2, ease: "power3.out"
+    });
+
+    // Gallery Stagger
+    gsap.from(".gs-gallery", {
+      scrollTrigger: { trigger: "#gallery", start: "top 75%" },
+      y: 50, opacity: 0, duration: 1, stagger: 0.15, ease: "power3.out"
+    });
+
+    // Counters
+    const counters = document.querySelectorAll('.counter');
+    counters.forEach(counter => {
+      const target = +counter.getAttribute('data-target');
+      ScrollTrigger.create({
+        trigger: counter, start: "top 85%", once: true,
+        onEnter: () => { gsap.to(counter, { innerHTML: target, duration: 2, snap: { innerHTML: 1 }, ease: "power1.out" }); }
+      });
+    });
+
+    // Navbar Scroll
+    window.addEventListener('scroll', () => {
+      const nav = document.getElementById('navbar');
+      if (window.scrollY > 50) {
+        nav.classList.add('bg-brand-surface/90', 'backdrop-blur-md', 'shadow-sm', 'py-4');
+        nav.classList.remove('py-6');
+      } else {
+        nav.classList.remove('bg-brand-surface/90', 'backdrop-blur-md', 'shadow-sm', 'py-4');
+        nav.classList.add('py-6');
+      }
+    });
+
+    // Mobile Menu
+    const mobileBtn = document.getElementById('mobileBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    let isMenuOpen = false;
+
+    mobileBtn.addEventListener('click', () => {
+      isMenuOpen = !isMenuOpen;
+      if(isMenuOpen) {
+        mobileMenu.classList.remove('translate-x-full');
+        mobileBtn.innerHTML = '<i data-lucide="x"></i>';
+        lucide.createIcons();
+        document.body.style.overflow = 'hidden';
+      } else {
+        mobileMenu.classList.add('translate-x-full');
+        mobileBtn.innerHTML = '<i data-lucide="menu"></i>';
+        lucide.createIcons();
+        document.body.style.overflow = '';
+      }
+    });
+
+    document.querySelectorAll('.mobile-link').forEach(link => {
+      link.addEventListener('click', () => {
+        isMenuOpen = false;
+        mobileMenu.classList.add('translate-x-full');
+        mobileBtn.innerHTML = '<i data-lucide="menu"></i>';
+        lucide.createIcons();
+        document.body.style.overflow = '';
+      });
+    });
+
+  </script>
+</body>
+</html>
